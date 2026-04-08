@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/collab-coder/"
+title = "CollabCoder"
+version = "1.0.0"
+id = "artifacts/collab-coder"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/collab-coder/" ]
+localPort = 22389
+
+[services.development]
+run = "pnpm --filter @workspace/collab-coder run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/collab-coder", "run", "build" ]
+publicDir = "artifacts/collab-coder/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "22389"
+BASE_PATH = "/collab-coder/"
