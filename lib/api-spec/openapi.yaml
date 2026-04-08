@@ -9,18 +9,10 @@ servers:
 tags:
   - name: health
     description: Health operations
-  - name: auth
-    description: Authentication operations
-  - name: users
-    description: User management
   - name: sessions
     description: Coding sessions
-  - name: snippets
-    description: Code snippets
   - name: messages
     description: Chat messages
-  - name: admin
-    description: Admin operations
 paths:
   /healthz:
     get:
@@ -34,170 +26,11 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
-
-  /auth/register:
-    post:
-      operationId: register
-      tags: [auth]
-      summary: Register a new user
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/RegisterBody"
-      responses:
-        "201":
-          description: User registered
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/AuthResponse"
-        "400":
-          description: Validation error
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-
-  /auth/login:
-    post:
-      operationId: login
-      tags: [auth]
-      summary: Login a user
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/LoginBody"
-      responses:
-        "200":
-          description: Login successful
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/AuthResponse"
-        "401":
-          description: Invalid credentials
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-
-  /auth/logout:
-    post:
-      operationId: logout
-      tags: [auth]
-      summary: Logout current user
-      responses:
-        "200":
-          description: Logout successful
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/SuccessResponse"
-
-  /auth/me:
-    get:
-      operationId: getMe
-      tags: [auth]
-      summary: Get current authenticated user
-      responses:
-        "200":
-          description: Current user info
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/User"
-        "401":
-          description: Unauthorized
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-
-  /users:
-    get:
-      operationId: listUsers
-      tags: [users]
-      summary: List all users (admin)
-      responses:
-        "200":
-          description: List of users
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/User"
-
-  /users/{id}:
-    get:
-      operationId: getUser
-      tags: [users]
-      summary: Get a user by ID
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: integer
-      responses:
-        "200":
-          description: User found
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/User"
-        "404":
-          description: User not found
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-    patch:
-      operationId: updateUser
-      tags: [users]
-      summary: Update a user
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: integer
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/UpdateUserBody"
-      responses:
-        "200":
-          description: User updated
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/User"
-    delete:
-      operationId: deleteUser
-      tags: [users]
-      summary: Delete a user (admin)
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: integer
-      responses:
-        "204":
-          description: User deleted
-
   /sessions:
     get:
       operationId: listSessions
       tags: [sessions]
-      summary: List coding sessions for current user
+      summary: List coding sessions
       responses:
         "200":
           description: List of sessions
@@ -224,22 +57,6 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Session"
-
-  /sessions/public:
-    get:
-      operationId: listPublicSessions
-      tags: [sessions]
-      summary: List recently active public sessions
-      responses:
-        "200":
-          description: List of public sessions
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/Session"
-
   /sessions/{id}:
     get:
       operationId: getSession
@@ -300,57 +117,6 @@ paths:
       responses:
         "204":
           description: Session deleted
-
-  /sessions/share/{shareToken}:
-    get:
-      operationId: getSessionByShareToken
-      tags: [sessions]
-      summary: Get a session by share token
-      parameters:
-        - name: shareToken
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        "200":
-          description: Session found
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Session"
-        "404":
-          description: Session not found
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-
-  /sessions/{id}/save-code:
-    post:
-      operationId: saveCode
-      tags: [sessions]
-      summary: Save the current code content of a session
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: integer
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/SaveCodeBody"
-      responses:
-        "200":
-          description: Code saved
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Session"
-
   /sessions/{id}/messages:
     get:
       operationId: listMessages
@@ -394,35 +160,6 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Message"
-
-  /admin/stats:
-    get:
-      operationId: getAdminStats
-      tags: [admin]
-      summary: Get admin dashboard statistics
-      responses:
-        "200":
-          description: Admin stats
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/AdminStats"
-
-  /admin/sessions:
-    get:
-      operationId: listAllSessions
-      tags: [admin]
-      summary: List all sessions (admin)
-      responses:
-        "200":
-          description: All sessions
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/Session"
-
 components:
   schemas:
     HealthStatus:
@@ -432,7 +169,6 @@ components:
           type: string
       required:
         - status
-
     ErrorResponse:
       type: object
       properties:
@@ -440,90 +176,6 @@ components:
           type: string
       required:
         - error
-
-    SuccessResponse:
-      type: object
-      properties:
-        success:
-          type: boolean
-      required:
-        - success
-
-    RegisterBody:
-      type: object
-      properties:
-        username:
-          type: string
-        email:
-          type: string
-        password:
-          type: string
-        displayName:
-          type: ["string", "null"]
-      required:
-        - username
-        - email
-        - password
-
-    LoginBody:
-      type: object
-      properties:
-        email:
-          type: string
-        password:
-          type: string
-      required:
-        - email
-        - password
-
-    AuthResponse:
-      type: object
-      properties:
-        user:
-          $ref: "#/components/schemas/User"
-        token:
-          type: string
-      required:
-        - user
-        - token
-
-    User:
-      type: object
-      properties:
-        id:
-          type: integer
-        username:
-          type: string
-        email:
-          type: string
-        displayName:
-          type: ["string", "null"]
-        avatarUrl:
-          type: ["string", "null"]
-        role:
-          type: string
-        createdAt:
-          type: string
-        updatedAt:
-          type: string
-      required:
-        - id
-        - username
-        - email
-        - role
-        - createdAt
-        - updatedAt
-
-    UpdateUserBody:
-      type: object
-      properties:
-        displayName:
-          type: ["string", "null"]
-        avatarUrl:
-          type: ["string", "null"]
-        role:
-          type: ["string", "null"]
-
     Session:
       type: object
       properties:
@@ -541,10 +193,6 @@ components:
           type: string
         isPublic:
           type: boolean
-        ownerId:
-          type: integer
-        ownerUsername:
-          type: ["string", "null"]
         participantCount:
           type: integer
         createdAt:
@@ -558,11 +206,9 @@ components:
         - code
         - shareToken
         - isPublic
-        - ownerId
         - participantCount
         - createdAt
         - updatedAt
-
     CreateSessionBody:
       type: object
       properties:
@@ -579,7 +225,6 @@ components:
       required:
         - title
         - language
-
     UpdateSessionBody:
       type: object
       properties:
@@ -591,15 +236,6 @@ components:
           type: ["string", "null"]
         isPublic:
           type: ["boolean", "null"]
-
-    SaveCodeBody:
-      type: object
-      properties:
-        code:
-          type: string
-      required:
-        - code
-
     Message:
       type: object
       properties:
@@ -607,8 +243,6 @@ components:
           type: integer
         sessionId:
           type: integer
-        userId:
-          type: ["integer", "null"]
         username:
           type: ["string", "null"]
         content:
@@ -620,35 +254,12 @@ components:
         - sessionId
         - content
         - createdAt
-
     CreateMessageBody:
       type: object
       properties:
         content:
           type: string
-        userId:
-          type: ["integer", "null"]
         username:
           type: ["string", "null"]
       required:
         - content
-
-    AdminStats:
-      type: object
-      properties:
-        totalUsers:
-          type: integer
-        totalSessions:
-          type: integer
-        totalMessages:
-          type: integer
-        activeSessions:
-          type: integer
-        recentUsers:
-          type: integer
-      required:
-        - totalUsers
-        - totalSessions
-        - totalMessages
-        - activeSessions
-        - recentUsers
