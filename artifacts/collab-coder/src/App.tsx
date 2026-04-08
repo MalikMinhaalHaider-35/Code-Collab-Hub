@@ -20,6 +20,81 @@ const starterSessions = [
   { name: "Bug Hunt", language: "JavaScript", viewers: 3, active: false },
 ];
 
+type AuthMode = "login" | "signup";
+
+function AuthScreen({ onAuth }: { onAuth: () => void }) {
+  const [mode, setMode] = useState<AuthMode>("login");
+
+  return (
+    <div className="min-h-screen bg-[radial-gradient(circle_at_top,_rgba(59,130,246,0.22),_transparent_30%),linear-gradient(180deg,_#07111f,_#0b1220)] text-white">
+      <div className="mx-auto grid min-h-screen max-w-6xl gap-6 px-4 py-6 lg:grid-cols-[1.1fr_0.9fr] lg:px-8">
+        <div className="flex flex-col justify-between rounded-3xl border border-white/10 bg-white/5 p-6 backdrop-blur">
+          <div>
+            <p className="text-sm uppercase tracking-[0.28em] text-sky-300">CollabCoder.app</p>
+            <h1 className="mt-3 max-w-2xl text-4xl font-semibold leading-tight">
+              Real-time code collaboration for teams that need to move fast.
+            </h1>
+            <p className="mt-4 max-w-xl text-sm text-slate-300">
+              Sign up, log in, manage your profile, create sessions, and collaborate without
+              expensive extras.
+            </p>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-3">
+            {[
+              "Multi-language editor",
+              "Live sessions",
+              "Simple sharing",
+            ].map((item) => (
+              <Card key={item} className="border-white/10 bg-slate-950/40 text-white">
+                <CardContent className="p-4 text-sm text-slate-200">{item}</CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+
+        <Card className="border-white/10 bg-slate-950/70 text-white">
+          <CardHeader>
+            <CardTitle>{mode === "login" ? "Welcome back" : "Create account"}</CardTitle>
+            <CardDescription className="text-slate-400">
+              {mode === "login" ? "Login to continue." : "Sign up to start collaborating."}
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="grid grid-cols-2 rounded-2xl border border-white/10 bg-white/5 p-1">
+              <button
+                className={`rounded-xl px-4 py-2 text-sm ${mode === "login" ? "bg-white text-slate-900" : "text-slate-300"}`}
+                onClick={() => setMode("login")}
+              >
+                Login
+              </button>
+              <button
+                className={`rounded-xl px-4 py-2 text-sm ${mode === "signup" ? "bg-white text-slate-900" : "text-slate-300"}`}
+                onClick={() => setMode("signup")}
+              >
+                Sign up
+              </button>
+            </div>
+            <Input placeholder="Email" className="border-white/10 bg-white/5 text-white placeholder:text-slate-500" />
+            {mode === "signup" && (
+              <Input placeholder="Full name" className="border-white/10 bg-white/5 text-white placeholder:text-slate-500" />
+            )}
+            <Input type="password" placeholder="Password" className="border-white/10 bg-white/5 text-white placeholder:text-slate-500" />
+            {mode === "signup" && (
+              <Input placeholder="Username" className="border-white/10 bg-white/5 text-white placeholder:text-slate-500" />
+            )}
+            <Button onClick={onAuth} className="w-full bg-sky-500 text-white hover:bg-sky-400">
+              {mode === "login" ? "Login" : "Create account"}
+            </Button>
+            <p className="text-center text-xs text-slate-400">
+              This version keeps it simple and cheap — no heavy auth services.
+            </p>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}
+
 function Home() {
   const [code, setCode] = useState("function hello() {\\n  return 'CollabCoder';\\n}");
   const [message, setMessage] = useState("");
@@ -157,6 +232,33 @@ function Home() {
   );
 }
 
+function ProfileScreen({ onBack }: { onBack: () => void }) {
+  return (
+    <div className="min-h-screen bg-[#07111f] text-white">
+      <div className="mx-auto max-w-4xl px-4 py-6 lg:px-8">
+        <Button variant="outline" className="border-white/15 bg-white/5 text-white" onClick={onBack}>
+          Back
+        </Button>
+        <Card className="mt-4 border-white/10 bg-slate-950/70 text-white">
+          <CardHeader>
+            <CardTitle>Profile</CardTitle>
+            <CardDescription className="text-slate-400">Manage your public identity.</CardDescription>
+          </CardHeader>
+          <CardContent className="grid gap-4">
+            <div className="grid gap-3 md:grid-cols-2">
+              <Input placeholder="Display name" className="border-white/10 bg-white/5 text-white placeholder:text-slate-500" />
+              <Input placeholder="Username" className="border-white/10 bg-white/5 text-white placeholder:text-slate-500" />
+            </div>
+            <Input placeholder="Avatar URL" className="border-white/10 bg-white/5 text-white placeholder:text-slate-500" />
+            <Textarea placeholder="Bio" className="min-h-28 border-white/10 bg-white/5 text-white placeholder:text-slate-500" />
+            <Button className="w-fit bg-emerald-500 text-white hover:bg-emerald-400">Save profile</Button>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}
+
 function Router() {
   return (
     <Switch>
@@ -167,11 +269,28 @@ function Router() {
 }
 
 function App() {
+  const [view, setView] = useState<"auth" | "app" | "profile">("auth");
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
-          <Router />
+          {view === "auth" ? (
+            <AuthScreen onAuth={() => setView("app")} />
+          ) : view === "profile" ? (
+            <ProfileScreen onBack={() => setView("app")} />
+          ) : (
+            <div>
+              <div className="flex justify-end gap-3 bg-[#07111f] px-4 pt-4 lg:px-8">
+                <Button variant="outline" className="border-white/15 bg-white/5 text-white" onClick={() => setView("profile")}>
+                  Profile
+                </Button>
+                <Button variant="outline" className="border-white/15 bg-white/5 text-white" onClick={() => setView("auth")}>
+                  Logout
+                </Button>
+              </div>
+              <Router />
+            </div>
+          )}
         </WouterRouter>
         <Toaster />
       </TooltipProvider>
