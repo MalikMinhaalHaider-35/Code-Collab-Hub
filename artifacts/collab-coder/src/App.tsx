@@ -21,6 +21,11 @@ const starterSessions = [
 ];
 
 type AuthMode = "login" | "signup";
+type ViewMode = "auth" | "app" | "profile";
+
+function makeId() {
+  return Math.random().toString(36).slice(2, 10);
+}
 
 function AuthScreen({ onAuth }: { onAuth: () => void }) {
   const [mode, setMode] = useState<AuthMode>("login");
@@ -62,12 +67,14 @@ function AuthScreen({ onAuth }: { onAuth: () => void }) {
           <CardContent className="space-y-4">
             <div className="grid grid-cols-2 rounded-2xl border border-white/10 bg-white/5 p-1">
               <button
+                type="button"
                 className={`rounded-xl px-4 py-2 text-sm ${mode === "login" ? "bg-white text-slate-900" : "text-slate-300"}`}
                 onClick={() => setMode("login")}
               >
                 Login
               </button>
               <button
+                type="button"
                 className={`rounded-xl px-4 py-2 text-sm ${mode === "signup" ? "bg-white text-slate-900" : "text-slate-300"}`}
                 onClick={() => setMode("signup")}
               >
@@ -82,7 +89,7 @@ function AuthScreen({ onAuth }: { onAuth: () => void }) {
             {mode === "signup" && (
               <Input placeholder="Username" className="border-white/10 bg-white/5 text-white placeholder:text-slate-500" />
             )}
-            <Button onClick={onAuth} className="w-full bg-sky-500 text-white hover:bg-sky-400">
+            <Button type="button" onClick={onAuth} className="w-full bg-sky-500 text-white hover:bg-sky-400">
               {mode === "login" ? "Login" : "Create account"}
             </Button>
             <p className="text-center text-xs text-slate-400">
@@ -95,9 +102,16 @@ function AuthScreen({ onAuth }: { onAuth: () => void }) {
   );
 }
 
-function Home() {
-  const [code, setCode] = useState("function hello() {\\n  return 'CollabCoder';\\n}");
+function Home({ onProfile, onLogout }: { onProfile: () => void; onLogout: () => void }) {
+  const [code, setCode] = useState("function hello() {\n  return 'CollabCoder';\n}");
   const [message, setMessage] = useState("");
+  const [sessionName, setSessionName] = useState("");
+  const [activeSession, setActiveSession] = useState(starterSessions[0]);
+  const [messages, setMessages] = useState([
+    "Mina: I pushed the parser fix.",
+    "You: Great, I’ll wire the save action.",
+    "Ari: Sharing the link now.",
+  ]);
 
   const stats = useMemo(
     () => [
@@ -122,8 +136,21 @@ function Home() {
               </p>
             </div>
             <div className="flex gap-3">
-              <Button className="bg-sky-500 text-white hover:bg-sky-400">New session</Button>
-              <Button variant="outline" className="border-white/15 bg-white/5 text-white hover:bg-white/10">
+              <Button
+                type="button"
+                className="bg-sky-500 text-white hover:bg-sky-400"
+                onClick={() =>
+                  setActiveSession({
+                    name: sessionName || `Session ${makeId()}`,
+                    language: "TypeScript",
+                    viewers: 1,
+                    active: true,
+                  })
+                }
+              >
+                New session
+              </Button>
+              <Button type="button" variant="outline" className="border-white/15 bg-white/5 text-white hover:bg-white/10">
                 Share link
               </Button>
             </div>
@@ -148,9 +175,11 @@ function Home() {
             </CardHeader>
             <CardContent className="space-y-3">
               {starterSessions.map((session) => (
-                <button
+                  <button
+                    type="button"
                   key={session.name}
-                  className="w-full rounded-2xl border border-white/10 bg-white/5 p-4 text-left transition hover:bg-white/10"
+                    className={`w-full rounded-2xl border p-4 text-left transition ${activeSession.name === session.name ? "border-sky-400 bg-sky-500/15" : "border-white/10 bg-white/5 hover:bg-white/10"}`}
+                    onClick={() => setActiveSession(session)}
                 >
                   <div className="flex items-center justify-between gap-3">
                     <div>
@@ -163,8 +192,26 @@ function Home() {
               ))}
               <Separator className="bg-white/10" />
               <div className="space-y-3">
-                <Input placeholder="Session name" className="border-white/10 bg-white/5 text-white placeholder:text-slate-500" />
-                <Button className="w-full bg-emerald-500 text-white hover:bg-emerald-400">Create lightweight session</Button>
+                <Input
+                  value={sessionName}
+                  onChange={(event) => setSessionName(event.target.value)}
+                  placeholder="Session name"
+                  className="border-white/10 bg-white/5 text-white placeholder:text-slate-500"
+                />
+                <Button
+                  type="button"
+                  className="w-full bg-emerald-500 text-white hover:bg-emerald-400"
+                  onClick={() =>
+                    setActiveSession({
+                      name: sessionName || `Session ${makeId()}`,
+                      language: "JavaScript",
+                      viewers: 1,
+                      active: true,
+                    })
+                  }
+                >
+                  Create lightweight session
+                </Button>
               </div>
             </CardContent>
           </Card>
@@ -174,7 +221,7 @@ function Home() {
               <div className="flex items-center justify-between gap-3">
                 <div>
                   <CardTitle>Editor</CardTitle>
-                  <CardDescription className="text-slate-400">Monaco-ready workspace preview.</CardDescription>
+                  <CardDescription className="text-slate-400">Editing {activeSession.name}.</CardDescription>
                 </div>
                 <Badge className="bg-emerald-500/20 text-emerald-200">Live</Badge>
               </div>
@@ -193,11 +240,17 @@ function Home() {
                 className="min-h-[360px] border-white/10 bg-[#09111d] font-mono text-sm text-slate-100 placeholder:text-slate-500"
               />
               <div className="flex flex-wrap gap-3">
-                <Button className="bg-sky-500 text-white hover:bg-sky-400">Save snippet</Button>
-                <Button variant="outline" className="border-white/15 bg-white/5 text-white hover:bg-white/10">
+                <Button
+                  type="button"
+                  className="bg-sky-500 text-white hover:bg-sky-400"
+                  onClick={() => setMessages((current) => [`You: Saved "${activeSession.name}"`, ...current])}
+                >
+                  Save snippet
+                </Button>
+                <Button type="button" variant="outline" className="border-white/15 bg-white/5 text-white hover:bg-white/10">
                   Copy share link
                 </Button>
-                <Button variant="outline" className="border-white/15 bg-white/5 text-white hover:bg-white/10">
+                <Button type="button" variant="outline" className="border-white/15 bg-white/5 text-white hover:bg-white/10">
                   Lock session
                 </Button>
               </div>
@@ -212,9 +265,9 @@ function Home() {
             <CardContent className="flex h-full flex-col gap-4">
               <ScrollArea className="h-[340px] rounded-2xl border border-white/10 bg-white/5 p-4">
                 <div className="space-y-3 text-sm">
-                  <p><span className="text-sky-300">Mina:</span> I pushed the parser fix.</p>
-                  <p><span className="text-emerald-300">You:</span> Great, I’ll wire the save action.</p>
-                  <p><span className="text-violet-300">Ari:</span> Sharing the link now.</p>
+                  {messages.map((item) => (
+                    <p key={item}>{item}</p>
+                  ))}
                 </div>
               </ScrollArea>
               <Input
@@ -223,7 +276,17 @@ function Home() {
                 placeholder="Type a message"
                 className="border-white/10 bg-white/5 text-white placeholder:text-slate-500"
               />
-              <Button className="bg-indigo-500 text-white hover:bg-indigo-400">Send</Button>
+              <Button
+                type="button"
+                className="bg-indigo-500 text-white hover:bg-indigo-400"
+                onClick={() => {
+                  if (!message.trim()) return;
+                  setMessages((current) => [`You: ${message.trim()}`, ...current]);
+                  setMessage("");
+                }}
+              >
+                Send
+              </Button>
             </CardContent>
           </Card>
         </div>
@@ -236,7 +299,7 @@ function ProfileScreen({ onBack }: { onBack: () => void }) {
   return (
     <div className="min-h-screen bg-[#07111f] text-white">
       <div className="mx-auto max-w-4xl px-4 py-6 lg:px-8">
-        <Button variant="outline" className="border-white/15 bg-white/5 text-white" onClick={onBack}>
+        <Button type="button" variant="outline" className="border-white/15 bg-white/5 text-white" onClick={onBack}>
           Back
         </Button>
         <Card className="mt-4 border-white/10 bg-slate-950/70 text-white">
@@ -251,7 +314,9 @@ function ProfileScreen({ onBack }: { onBack: () => void }) {
             </div>
             <Input placeholder="Avatar URL" className="border-white/10 bg-white/5 text-white placeholder:text-slate-500" />
             <Textarea placeholder="Bio" className="min-h-28 border-white/10 bg-white/5 text-white placeholder:text-slate-500" />
-            <Button className="w-fit bg-emerald-500 text-white hover:bg-emerald-400">Save profile</Button>
+            <Button type="button" className="w-fit bg-emerald-500 text-white hover:bg-emerald-400">
+              Save profile
+            </Button>
           </CardContent>
         </Card>
       </div>
@@ -269,7 +334,7 @@ function Router() {
 }
 
 function App() {
-  const [view, setView] = useState<"auth" | "app" | "profile">("auth");
+  const [view, setView] = useState<ViewMode>("auth");
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
@@ -281,14 +346,14 @@ function App() {
           ) : (
             <div>
               <div className="flex justify-end gap-3 bg-[#07111f] px-4 pt-4 lg:px-8">
-                <Button variant="outline" className="border-white/15 bg-white/5 text-white" onClick={() => setView("profile")}>
+                <Button type="button" variant="outline" className="border-white/15 bg-white/5 text-white" onClick={() => setView("profile")}>
                   Profile
                 </Button>
-                <Button variant="outline" className="border-white/15 bg-white/5 text-white" onClick={() => setView("auth")}>
+                <Button type="button" variant="outline" className="border-white/15 bg-white/5 text-white" onClick={() => setView("auth")}>
                   Logout
                 </Button>
               </div>
-              <Router />
+              <Home onProfile={() => setView("profile")} onLogout={() => setView("auth")} />
             </div>
           )}
         </WouterRouter>
