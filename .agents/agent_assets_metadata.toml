@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "i83CGpTCPGzwNIrYi9zNR"
+uri = "file://README.md"
+type = "text"
+title = "CollabCoder README"
